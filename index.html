@@ -1,1 +1,47 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1">
+
+  <meta name="theme-color" content="#f3f1e9">
+
+  <title>オセロ</title>
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+  <main class="container">
+
+    <h1>OTHELLO</h1>
+
+    <div id="status">準備中...</div>
+
+    <div id="counts">
+      黒 2 - 白 2
+    </div>
+
+    <div id="board" aria-label="オセロ盤面"></div>
+
+    <button id="reset-button">
+      新しいゲーム
+    </button>
+
+  </main>
+
+  <!-- ゲームルール -->
+  <script src="./js/rules.js"></script>
+
+  <!-- 盤面管理 -->
+  <script src="./js/board.js"></script>
+
+  <!-- ゲーム進行 -->
+  <script src="./js/main.js"></script>
+
+</body>
+</html>
+
