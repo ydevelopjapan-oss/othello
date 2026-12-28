@@ -68,10 +68,6 @@ function renderGame() {
 
   boardElement.innerHTML = "";
 
-  const legalMoves = gameFinished
-    ? []
-    : getLegalMoves(board, currentPlayer);
-
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
 
@@ -84,14 +80,7 @@ function renderGame() {
         cell.innerHTML = '<span class="disc black"></span>';
       } else if (value === -1) {
         cell.innerHTML = '<span class="disc white"></span>';
-      } else if (
-        legalMoves.some(move =>
-          move.row === row && move.col === col
-        )
-      ) {
-        cell.classList.add("legal");
       }
-
       cell.addEventListener("click", () => {
         handleCellClick(row, col);
       });
