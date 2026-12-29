@@ -74,27 +74,42 @@ function evaluateBoard(board, aiColor) {
   );
 }
 
-// Minimax探索
-function minimax(board, depth, currentColor, aiColor) {
 
-  // 深さに達したら盤面を評価
+// ========================================
+// Alpha-Beta Search
+// α-β枝刈りによる探索
+// ========================================
+
+function alphaBeta(
+  board,
+  depth,
+  currentColor,
+  aiColor,
+  alpha,
+  beta
+) {
+
+  // 探索終了条件
   if (depth === 0 || isGameOver(board)) {
     return evaluateBoard(board, aiColor);
   }
 
   const legalMoves = getLegalMoves(board, currentColor);
 
-  // 合法手がない場合はパス
+  // 合法手がなければパス
+  // パスでは探索深度を減らさない
   if (legalMoves.length === 0) {
-    return minimax(
+    return alphaBeta(
       board,
       depth,
       opponentOf(currentColor),
-      aiColor
+      aiColor,
+      alpha,
+      beta
     );
   }
 
-  // AIの番：最大の評価値を探す
+  // AIの番：最大値を探す
   if (currentColor === aiColor) {
 
     let bestScore = -Infinity;
@@ -108,20 +123,28 @@ function minimax(board, depth, currentColor, aiColor) {
         currentColor
       );
 
-      const score = minimax(
+      const score = alphaBeta(
         nextBoard,
         depth - 1,
         opponentOf(currentColor),
-        aiColor
+        aiColor,
+        alpha,
+        beta
       );
 
       bestScore = Math.max(bestScore, score);
+      alpha = Math.max(alpha, bestScore);
+
+      // これ以上調べても結果が変わらない
+      if (alpha >= beta) {
+        break;
+      }
     }
 
     return bestScore;
   }
 
-  // 相手の番：最小の評価値を探す
+  // 相手の番：最小値を探す
   let bestScore = Infinity;
 
   for (const move of legalMoves) {
@@ -133,20 +156,31 @@ function minimax(board, depth, currentColor, aiColor) {
       currentColor
     );
 
-    const score = minimax(
+    const score = alphaBeta(
       nextBoard,
       depth - 1,
       opponentOf(currentColor),
-      aiColor
+      aiColor,
+      alpha,
+      beta
     );
 
     bestScore = Math.min(bestScore, score);
+    beta = Math.min(beta, bestScore);
+
+    // これ以上調べても結果が変わらない
+    if (alpha >= beta) {
+      break;
+    }
   }
 
   return bestScore;
 }
 
-// AIが最善手を選ぶ
+// ========================================
+// AIの着手選択
+// ========================================
+
 function chooseAIMove(board, color) {
 
   const legalMoves = getLegalMoves(board, color);
@@ -167,11 +201,13 @@ function chooseAIMove(board, color) {
       color
     );
 
-    const score = minimax(
+    const score = alphaBeta(
       nextBoard,
       AI_SEARCH_DEPTH - 1,
       opponentOf(color),
-      color
+      color,
+      -Infinity,
+      Infinity
     );
 
     if (score > bestScore) {
