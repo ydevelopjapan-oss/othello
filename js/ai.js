@@ -17,11 +17,11 @@ const POSITION_WEIGHTS = [
 ];
 
 
+
 // 盤面全体を評価
 function evaluateBoard(board, aiColor) {
 
   const opponent = opponentOf(aiColor);
-
   const counts = getDiscCounts(board);
 
   // ゲーム終了時は勝敗を最優先
@@ -38,6 +38,11 @@ function evaluateBoard(board, aiColor) {
     return 0;
   }
 
+  // ゲームの進行段階を計算
+  const occupied = 64 - counts.empty;
+  const progress = occupied / 64;
+
+  // 盤面の位置評価
   let positionScore = 0;
 
   for (let row = 0; row < 8; row++) {
@@ -56,19 +61,44 @@ function evaluateBoard(board, aiColor) {
   const opponentMoves =
     getLegalMoves(board, opponent).length;
 
-  const mobilityScore =
-    (myMoves - opponentMoves) * 8;
+  const mobilityDifference = myMoves - opponentMoves;
 
-  // 石数の差も少し評価
+  // 石数の差
   const discDifference =
     aiColor === 1
       ? counts.black - counts.white
       : counts.white - counts.black;
 
+  // 序盤・中盤・終盤で重みを変える
+  let mobilityWeight;
+  let discWeight;
+
+  if (progress < 0.4) {
+    // 序盤
+    mobilityWeight = 12;
+    discWeight = 0.5;
+
+  } else if (progress < 0.75) {
+    // 中盤
+    mobilityWeight = 8;
+    discWeight = 2;
+
+  } else {
+    // 終盤
+    mobilityWeight = 4;
+    discWeight = 8;
+  }
+
+  const mobilityScore =
+    mobilityDifference * mobilityWeight;
+
+  const discScore =
+    discDifference * discWeight;
+
   return (
     positionScore +
     mobilityScore +
-    discDifference * 2
+    discScore
   );
 }
 
