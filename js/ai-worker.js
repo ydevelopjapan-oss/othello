@@ -23,7 +23,7 @@ self.onmessage = function(event) {
         const move = chooseAIMove(
       board,
       color,
-      function(bestMove, depth, score, stats) {
+      function(bestMove, depth, score, stats, mode) {
 
         // 完了した深さの結果と探索統計を画面へ返す
         self.postMessage({
@@ -31,7 +31,8 @@ self.onmessage = function(event) {
           move: bestMove,
           depth: depth,
           score: score,
-          stats: stats
+          stats: stats,
+          mode: mode
         });
 
       }
