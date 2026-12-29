@@ -101,18 +101,25 @@ function startAITurn() {
 
   aiWorker = worker;
 
-  // AIの思考時間を制限
-  aiTimer = setTimeout(() => {
 
-    if (aiWorker !== worker) {
-      return;
-    }
+  // 残りの空きマス数で終盤かどうか判定
+  const empty = getDiscCounts(board).empty;
 
-    const move = aiBestMove;
+  // 終盤以外は10秒で探索を打ち切る
+  if (empty > 12) {
 
-    finishAITurn(worker, move);
+    aiTimer = setTimeout(() => {
 
-  }, AI_TIME_LIMIT);
+      if (aiWorker !== worker) {
+        return;
+      }
+
+      const move = aiBestMove;
+
+      finishAITurn(worker, move);
+
+    }, AI_TIME_LIMIT);
+  }
 
   // Workerからのメッセージ
   worker.onmessage = function(event) {
