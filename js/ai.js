@@ -17,6 +17,60 @@ const POSITION_WEIGHTS = [
 ];
 
 
+// ========================================
+// Transposition Table
+// 探索済み盤面の記録
+// ========================================
+
+// 盤面の評価結果を保存する
+const transpositionTable = new Map();
+
+// 保存する最大件数
+const TRANSPOSITION_TABLE_LIMIT = 200000;
+
+// 盤面を識別するキーを作る
+function createBoardKey(board, currentColor, aiColor) {
+
+  let key = "";
+
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+
+      key += board[row][col] + ",";
+    }
+  }
+
+  // 手番とAIの色も識別に含める
+  key += `|${currentColor}|${aiColor}`;
+
+  return key;
+}
+
+// 評価結果を保存する
+function saveTransposition(
+  key,
+  depth,
+  score,
+  flag,
+  bestMove
+) {
+
+  // 容量上限に達したら古い記録を削除
+  if (
+    transpositionTable.size >=
+    TRANSPOSITION_TABLE_LIMIT
+  ) {
+    transpositionTable.clear();
+  }
+
+  transpositionTable.set(key, {
+    depth,
+    score,
+    flag,
+    bestMove
+  });
+}
+
 
 // 盤面全体を評価
 function evaluateBoard(board, aiColor) {
