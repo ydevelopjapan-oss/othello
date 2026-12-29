@@ -464,7 +464,12 @@ function alphaBeta(
 // ========================================
 
 function chooseAIMove(board, color, onProgress = null) {
-
+    // 探索統計を初期化
+  searchStats.nodes = 0;
+  searchStats.ttProbes = 0;
+  searchStats.ttHits = 0;
+  searchStats.ttCutoffs = 0;
+  searchStats.ttMoveOrders = 0;
   let legalMoves = getLegalMoves(board, color);
 
   if (legalMoves.length === 0) {
@@ -527,7 +532,8 @@ function chooseAIMove(board, color, onProgress = null) {
         onProgress(
           bestMove,
           depth,
-          iterationBestScore
+          iterationBestScore,
+          { ...searchStats }
         );
 
       }
