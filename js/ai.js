@@ -605,12 +605,21 @@ function chooseAIMove(board, color, onProgress = null) {
 
     if (typeof onProgress === "function") {
       onProgress(
-        bestMove,
-        1,
-        bestScore,
-        { ...searchStats },
-        "opening"
-      );
+  bestMove,
+  1,
+  bestScore,
+  { ...searchStats },
+  "opening",
+  getEvaluationDetails(
+    applyMove(
+      board,
+      bestMove.row,
+      bestMove.col,
+      color
+    ),
+    color
+  )
+);
     }
 
     return bestMove;
@@ -661,12 +670,21 @@ function chooseAIMove(board, color, onProgress = null) {
 
     if (typeof onProgress === "function") {
       onProgress(
-        bestMove,
-        empty,
-        bestScore,
-        { ...searchStats },
-        "endgame"
-      );
+  bestMove,
+  empty,
+  bestScore,
+  { ...searchStats },
+  "endgame",
+  getEvaluationDetails(
+    applyMove(
+      board,
+      bestMove.row,
+      bestMove.col,
+      color
+    ),
+    color
+  )
+);
     }
 
     return bestMove;
@@ -725,12 +743,21 @@ function chooseAIMove(board, color, onProgress = null) {
 
       if (typeof onProgress === "function") {
         onProgress(
-          bestMove,
-          depth,
-          iterationBestScore,
-          { ...searchStats },
-          "middlegame"
-        );
+  bestMove,
+  depth,
+  iterationBestScore,
+  { ...searchStats },
+  "middlegame",
+  getEvaluationDetails(
+    applyMove(
+      board,
+      bestMove.row,
+      bestMove.col,
+      color
+    ),
+    color
+  )
+);
       }
     }
 
