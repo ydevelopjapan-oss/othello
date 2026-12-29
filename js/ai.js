@@ -156,16 +156,22 @@ function evaluateBoard(board, aiColor) {
   );
 }
 
+
 // ========================================
 // Move Ordering
 // 着手順序の最適化
 // ========================================
 
-function orderMoves(board, moves, currentColor, aiColor) {
+function orderMoves(
+  board,
+  moves,
+  currentColor,
+  aiColor,
+  preferredMove = null
+) {
 
   const maximizing = currentColor === aiColor;
 
-  // 各候補手を実際に盤面へ反映して評価
   const orderedMoves = moves.map(move => {
 
     const nextBoard = applyMove(
@@ -181,8 +187,6 @@ function orderMoves(board, moves, currentColor, aiColor) {
     };
   });
 
-  // AIは高い評価値から、
-  // 相手は低い評価値から調べる
   orderedMoves.sort((a, b) => {
 
     return maximizing
@@ -190,12 +194,27 @@ function orderMoves(board, moves, currentColor, aiColor) {
       : a.score - b.score;
   });
 
+  // 置換表に保存されていた最善手を先頭にする
+  if (preferredMove !== null) {
+
+    const index = orderedMoves.findIndex(item =>
+      item.move.row === preferredMove.row &&
+      item.move.col === preferredMove.col
+    );
+
+    if (index > 0) {
+      const preferred = orderedMoves.splice(index, 1)[0];
+      orderedMoves.unshift(preferred);
+    }
+  }
+
   return orderedMoves.map(item => item.move);
 }
 
+
 // ========================================
 // Alpha-Beta Search
-// α-β枝刈り
+// α-β枝刈り + 置換表
 // ========================================
 
 function alphaBeta(
@@ -211,12 +230,50 @@ function alphaBeta(
     return evaluateBoard(board, aiColor);
   }
 
+  const key = createBoardKey(
+    board,
+    currentColor,
+    aiColor
+  );
+
+  const originalAlpha = alpha;
+  const originalBeta = beta;
+
+  const cached = transpositionTable.get(key);
+
+  let preferredMove = null;
+
+  // 保存済みの探索結果を利用
+  if (cached !== undefined) {
+
+    preferredMove = cached.bestMove;
+
+    if (cached.depth >= depth) {
+
+      if (cached.flag === "EXACT") {
+        return cached.score;
+      }
+
+      if (cached.flag === "LOWER") {
+        alpha = Math.max(alpha, cached.score);
+      }
+
+      if (cached.flag === "UPPER") {
+        beta = Math.min(beta, cached.score);
+      }
+
+      if (alpha >= beta) {
+        return cached.score;
+      }
+    }
+  }
+
   let legalMoves = getLegalMoves(board, currentColor);
 
   // 合法手がなければパス
   if (legalMoves.length === 0) {
 
-    return alphaBeta(
+    const score = alphaBeta(
       board,
       depth,
       opponentOf(currentColor),
@@ -224,6 +281,16 @@ function alphaBeta(
       alpha,
       beta
     );
+
+    saveTransposition(
+      key,
+      depth,
+      score,
+      "EXACT",
+      null
+    );
+
+    return score;
   }
 
   // 着手順序を最適化
@@ -231,13 +298,17 @@ function alphaBeta(
     board,
     legalMoves,
     currentColor,
-    aiColor
+    aiColor,
+    preferredMove
   );
+
+  let bestScore;
+  let bestMove = null;
 
   // AIの番：最大値を探す
   if (currentColor === aiColor) {
 
-    let bestScore = -Infinity;
+    bestScore = -Infinity;
 
     for (const move of legalMoves) {
 
@@ -257,7 +328,11 @@ function alphaBeta(
         beta
       );
 
-      bestScore = Math.max(bestScore, score);
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = move;
+      }
+
       alpha = Math.max(alpha, bestScore);
 
       if (alpha >= beta) {
@@ -265,37 +340,59 @@ function alphaBeta(
       }
     }
 
-    return bestScore;
-  }
+  } else {
 
-  // 相手の番：最小値を探す
-  let bestScore = Infinity;
+    // 相手の番：最小値を探す
+    bestScore = Infinity;
 
-  for (const move of legalMoves) {
+    for (const move of legalMoves) {
 
-    const nextBoard = applyMove(
-      board,
-      move.row,
-      move.col,
-      currentColor
-    );
+      const nextBoard = applyMove(
+        board,
+        move.row,
+        move.col,
+        currentColor
+      );
 
-    const score = alphaBeta(
-      nextBoard,
-      depth - 1,
-      opponentOf(currentColor),
-      aiColor,
-      alpha,
-      beta
-    );
+      const score = alphaBeta(
+        nextBoard,
+        depth - 1,
+        opponentOf(currentColor),
+        aiColor,
+        alpha,
+        beta
+      );
 
-    bestScore = Math.min(bestScore, score);
-    beta = Math.min(beta, bestScore);
+      if (score < bestScore) {
+        bestScore = score;
+        bestMove = move;
+      }
 
-    if (alpha >= beta) {
-      break;
+      beta = Math.min(beta, bestScore);
+
+      if (alpha >= beta) {
+        break;
+      }
     }
   }
+
+  // 探索結果の種類を判定
+  let flag = "EXACT";
+
+  if (bestScore <= originalAlpha) {
+    flag = "UPPER";
+  } else if (bestScore >= originalBeta) {
+    flag = "LOWER";
+  }
+
+  // 置換表へ保存
+  saveTransposition(
+    key,
+    depth,
+    bestScore,
+    flag,
+    bestMove
+  );
 
   return bestScore;
 }
