@@ -28,6 +28,19 @@ const transpositionTable = new Map();
 // 保存する最大件数
 const TRANSPOSITION_TABLE_LIMIT = 200000;
 
+// ========================================
+// Search Statistics
+// 探索統計
+// ========================================
+
+const searchStats = {
+  nodes: 0,
+  ttProbes: 0,
+  ttHits: 0,
+  ttCutoffs: 0,
+  ttMoveOrders: 0
+};
+
 // 盤面を識別するキーを作る
 function createBoardKey(board, currentColor, aiColor) {
 
