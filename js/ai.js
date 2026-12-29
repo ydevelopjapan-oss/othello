@@ -463,20 +463,123 @@ function alphaBeta(
 // 時間制限に対応した反復深化
 // ========================================
 
+
 function chooseAIMove(board, color, onProgress = null) {
-    // 探索統計を初期化
+
+  // 探索統計を初期化
   searchStats.nodes = 0;
   searchStats.ttProbes = 0;
   searchStats.ttHits = 0;
   searchStats.ttCutoffs = 0;
   searchStats.ttMoveOrders = 0;
+
+  const counts = getDiscCounts(board);
+  const empty = counts.empty;
+
   let legalMoves = getLegalMoves(board, color);
 
   if (legalMoves.length === 0) {
     return null;
   }
 
-  // 最初の候補を評価順に並べる
+  // ========================================
+  // 序盤：1手ごとの評価値で判断
+  // ========================================
+
+  if (empty >= 45) {
+
+    legalMoves = orderMoves(
+      board,
+      legalMoves,
+      color,
+      color
+    );
+
+    const bestMove = legalMoves[0];
+
+    const bestScore = evaluateBoard(
+      applyMove(
+        board,
+        bestMove.row,
+        bestMove.col,
+        color
+      ),
+      color
+    );
+
+    if (typeof onProgress === "function") {
+      onProgress(
+        bestMove,
+        1,
+        bestScore,
+        { ...searchStats },
+        "opening"
+      );
+    }
+
+    return bestMove;
+  }
+
+  // ========================================
+  // 終盤：完全読み
+  // ========================================
+
+  if (empty <= 12) {
+
+    let bestMove = null;
+    let bestScore = -Infinity;
+    let alpha = -Infinity;
+
+    legalMoves = orderMoves(
+      board,
+      legalMoves,
+      color,
+      color
+    );
+
+    for (const move of legalMoves) {
+
+      const nextBoard = applyMove(
+        board,
+        move.row,
+        move.col,
+        color
+      );
+
+      const score = alphaBeta(
+        nextBoard,
+        empty - 1,
+        opponentOf(color),
+        color,
+        alpha,
+        Infinity
+      );
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = move;
+      }
+
+      alpha = Math.max(alpha, bestScore);
+    }
+
+    if (typeof onProgress === "function") {
+      onProgress(
+        bestMove,
+        empty,
+        bestScore,
+        { ...searchStats },
+        "endgame"
+      );
+    }
+
+    return bestMove;
+  }
+
+  // ========================================
+  // 中盤：10秒以内で可能な限り深く探索
+  // ========================================
+
   legalMoves = orderMoves(
     board,
     legalMoves,
@@ -484,18 +587,15 @@ function chooseAIMove(board, color, onProgress = null) {
     color
   );
 
-  // 最低限の候補手
   let bestMove = legalMoves[0];
 
-  // 残りの空きマス数を探索深度の上限とする
-  // 1手打つごとに空きマスが1つ減るため
-  const maxDepth = getDiscCounts(board).empty;
+  const maxDepth = empty;
 
-  // 深さ1から順番に探索
   for (let depth = 1; depth <= maxDepth; depth++) {
 
     let iterationBestMove = null;
     let iterationBestScore = -Infinity;
+    let alpha = -Infinity;
 
     for (const move of legalMoves) {
 
@@ -511,7 +611,7 @@ function chooseAIMove(board, color, onProgress = null) {
         depth - 1,
         opponentOf(color),
         color,
-        -Infinity,
+        alpha,
         Infinity
       );
 
@@ -519,27 +619,25 @@ function chooseAIMove(board, color, onProgress = null) {
         iterationBestScore = score;
         iterationBestMove = move;
       }
+
+      alpha = Math.max(alpha, iterationBestScore);
     }
 
-    // この深さの探索が完了した場合のみ更新
     if (iterationBestMove !== null) {
 
       bestMove = iterationBestMove;
 
-      // 完了した探索結果を通知
       if (typeof onProgress === "function") {
-
         onProgress(
           bestMove,
           depth,
           iterationBestScore,
-          { ...searchStats }
+          { ...searchStats },
+          "middlegame"
         );
-
       }
     }
 
-    // 次の深さでは前回の最善手を優先
     legalMoves = [
       bestMove,
       ...legalMoves.filter(move =>
