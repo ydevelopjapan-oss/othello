@@ -16,8 +16,6 @@ const POSITION_WEIGHTS = [
   [120, -25,  20,   5,   5,  20, -25, 120]
 ];
 
-// 最大探索深度
-const AI_MAX_SEARCH_DEPTH = 5;;
 
 // 盤面全体を評価
 function evaluateBoard(board, aiColor) {
@@ -218,9 +216,10 @@ function alphaBeta(
   return bestScore;
 }
 
+
 // ========================================
 // Iterative Deepening
-// 反復深化・探索結果の逐次通知
+// 時間制限に対応した反復深化
 // ========================================
 
 function chooseAIMove(board, color, onProgress = null) {
@@ -231,6 +230,7 @@ function chooseAIMove(board, color, onProgress = null) {
     return null;
   }
 
+  // 最初の候補を評価順に並べる
   legalMoves = orderMoves(
     board,
     legalMoves,
@@ -238,13 +238,15 @@ function chooseAIMove(board, color, onProgress = null) {
     color
   );
 
+  // 最低限の候補手
   let bestMove = legalMoves[0];
 
-  for (
-    let depth = 1;
-    depth <= AI_MAX_SEARCH_DEPTH;
-    depth++
-  ) {
+  // 残りの空きマス数を探索深度の上限とする
+  // 1手打つごとに空きマスが1つ減るため
+  const maxDepth = getDiscCounts(board).empty;
+
+  // 深さ1から順番に探索
+  for (let depth = 1; depth <= maxDepth; depth++) {
 
     let iterationBestMove = null;
     let iterationBestScore = -Infinity;
@@ -273,21 +275,24 @@ function chooseAIMove(board, color, onProgress = null) {
       }
     }
 
+    // この深さの探索が完了した場合のみ更新
     if (iterationBestMove !== null) {
 
       bestMove = iterationBestMove;
 
-      // 完了した深さの結果を通知
+      // 完了した探索結果を通知
       if (typeof onProgress === "function") {
+
         onProgress(
           bestMove,
           depth,
           iterationBestScore
         );
+
       }
     }
 
-    // 次の深さでは前回の最善手を先に調べる
+    // 次の深さでは前回の最善手を優先
     legalMoves = [
       bestMove,
       ...legalMoves.filter(move =>
