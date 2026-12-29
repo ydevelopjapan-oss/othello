@@ -74,10 +74,46 @@ function evaluateBoard(board, aiColor) {
   );
 }
 
+// ========================================
+// Move Ordering
+// 着手順序の最適化
+// ========================================
+
+function orderMoves(board, moves, currentColor, aiColor) {
+
+  const maximizing = currentColor === aiColor;
+
+  // 各候補手を実際に盤面へ反映して評価
+  const orderedMoves = moves.map(move => {
+
+    const nextBoard = applyMove(
+      board,
+      move.row,
+      move.col,
+      currentColor
+    );
+
+    return {
+      move,
+      score: evaluateBoard(nextBoard, aiColor)
+    };
+  });
+
+  // AIは高い評価値から、
+  // 相手は低い評価値から調べる
+  orderedMoves.sort((a, b) => {
+
+    return maximizing
+      ? b.score - a.score
+      : a.score - b.score;
+  });
+
+  return orderedMoves.map(item => item.move);
+}
 
 // ========================================
 // Alpha-Beta Search
-// α-β枝刈りによる探索
+// α-β枝刈り
 // ========================================
 
 function alphaBeta(
@@ -89,16 +125,15 @@ function alphaBeta(
   beta
 ) {
 
-  // 探索終了条件
   if (depth === 0 || isGameOver(board)) {
     return evaluateBoard(board, aiColor);
   }
 
-  const legalMoves = getLegalMoves(board, currentColor);
+  let legalMoves = getLegalMoves(board, currentColor);
 
   // 合法手がなければパス
-  // パスでは探索深度を減らさない
   if (legalMoves.length === 0) {
+
     return alphaBeta(
       board,
       depth,
@@ -108,6 +143,14 @@ function alphaBeta(
       beta
     );
   }
+
+  // 着手順序を最適化
+  legalMoves = orderMoves(
+    board,
+    legalMoves,
+    currentColor,
+    aiColor
+  );
 
   // AIの番：最大値を探す
   if (currentColor === aiColor) {
@@ -135,7 +178,6 @@ function alphaBeta(
       bestScore = Math.max(bestScore, score);
       alpha = Math.max(alpha, bestScore);
 
-      // これ以上調べても結果が変わらない
       if (alpha >= beta) {
         break;
       }
@@ -168,7 +210,6 @@ function alphaBeta(
     bestScore = Math.min(bestScore, score);
     beta = Math.min(beta, bestScore);
 
-    // これ以上調べても結果が変わらない
     if (alpha >= beta) {
       break;
     }
@@ -183,11 +224,19 @@ function alphaBeta(
 
 function chooseAIMove(board, color) {
 
-  const legalMoves = getLegalMoves(board, color);
+  let legalMoves = getLegalMoves(board, color);
 
   if (legalMoves.length === 0) {
     return null;
   }
+
+  // 最初の候補も評価順に並べる
+  legalMoves = orderMoves(
+    board,
+    legalMoves,
+    color,
+    color
+  );
 
   let bestMove = null;
   let bestScore = -Infinity;
