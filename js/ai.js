@@ -261,6 +261,7 @@ function alphaBeta(
   alpha,
   beta
 ) {
+  searchStats.nodes++;
 
   if (depth === 0 || isGameOver(board)) {
     return evaluateBoard(board, aiColor);
@@ -274,19 +275,20 @@ function alphaBeta(
 
   const originalAlpha = alpha;
   const originalBeta = beta;
-  
+  searchStats.ttProbes++;
   const cached = transpositionTable.get(key);
 
   let preferredMove = null;
 
   // 保存済みの探索結果を利用
   if (cached !== undefined) {
-
+　　　searchStats.ttHits++;
     preferredMove = cached.bestMove;
 
     if (cached.depth >= depth) {
 
       if (cached.flag === "EXACT") {
+        searchStats.ttCutoffs++;
         return cached.score;
       }
 
@@ -299,6 +301,7 @@ function alphaBeta(
       }
 
       if (alpha >= beta) {
+        searchStats.ttCutoffs++;
         return cached.score;
       }
     }
