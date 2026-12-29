@@ -259,9 +259,6 @@ function alphaBeta(
     aiColor
   );
 
-  const originalAlpha = alpha;
-  const originalBeta = beta;
-
   const cached = transpositionTable.get(key);
 
   let preferredMove = null;
@@ -290,6 +287,9 @@ function alphaBeta(
       }
     }
   }
+
+  const originalAlpha = alpha;
+  const originalBeta = beta;
 
   let legalMoves = getLegalMoves(board, currentColor);
 
