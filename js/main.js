@@ -7,9 +7,16 @@
 let board;
 let currentPlayer;
 let gameFinished = false;
+let aiTimer = null;
 
 // ゲーム初期化
 function startGame() {
+
+  if (aiTimer !== null) {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+  }
+
   board = createInitialBoard();
   currentPlayer = 1;
   gameFinished = false;
@@ -20,13 +27,16 @@ function startGame() {
 // マスを選択
 function handleCellClick(row, col) {
 
-  if (gameFinished) return;
+  // ゲーム終了後、AIの番は操作できない
+  if (gameFinished || currentPlayer !== 1) {
+    return;
+  }
 
   if (!isLegalMove(board, row, col, currentPlayer)) {
     return;
   }
 
-  // 着手
+  // 黒の着手
   board = applyMove(
     board,
     row,
@@ -34,11 +44,18 @@ function handleCellClick(row, col) {
     currentPlayer
   );
 
-  // 次のプレイヤーへ
+  nextTurn();
+}
+
+// 次の手番へ
+function nextTurn() {
+
   currentPlayer = opponentOf(currentPlayer);
 
-  // パス判定
+  // 次のプレイヤーが打てない場合
   if (mustPass(board, currentPlayer)) {
+
+    // 元のプレイヤーに戻す
     currentPlayer = opponentOf(currentPlayer);
 
     // 双方とも打てない場合
@@ -50,6 +67,40 @@ function handleCellClick(row, col) {
   }
 
   renderGame();
+
+  // AIの番なら自動で着手
+  if (currentPlayer === -1) {
+    startAITurn();
+  }
+}
+
+// AIの手番
+function startAITurn() {
+
+  aiTimer = setTimeout(() => {
+
+    aiTimer = null;
+
+    if (gameFinished || currentPlayer !== -1) {
+      return;
+    }
+
+    const move = chooseAIMove(board, -1);
+
+    // 合法手がなければパス
+    if (move !== null) {
+
+      board = applyMove(
+        board,
+        move.row,
+        move.col,
+        -1
+      );
+    }
+
+    nextTurn();
+
+  }, 500);
 }
 
 // ゲーム終了
@@ -81,6 +132,7 @@ function renderGame() {
       } else if (value === -1) {
         cell.innerHTML = '<span class="disc white"></span>';
       }
+
       cell.addEventListener("click", () => {
         handleCellClick(row, col);
       });
@@ -113,12 +165,13 @@ function renderGame() {
       statusElement.textContent =
         `ゲーム終了：${result}`;
 
+    } else if (currentPlayer === 1) {
+
+      statusElement.textContent = "黒の番です";
+
     } else {
 
-      statusElement.textContent =
-        currentPlayer === 1
-          ? "黒の番です"
-          : "白の番です";
+      statusElement.textContent = "白が考えています…";
 
     }
   }
@@ -140,4 +193,3 @@ document.addEventListener("DOMContentLoaded", () => {
   setupGameControls();
   startGame();
 });
-
