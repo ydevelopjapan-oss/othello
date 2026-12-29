@@ -340,7 +340,18 @@ function alphaBeta(
 
     return score;
   }
+  // 置換表の最善手が合法手として利用できるか確認
+  if (preferredMove !== null) {
 
+    const found = legalMoves.some(move =>
+      move.row === preferredMove.row &&
+      move.col === preferredMove.col
+    );
+
+    if (found) {
+      searchStats.ttMoveOrders++;
+    }
+  }
 
   // 着手順序を最適化
   legalMoves = orderMoves(
