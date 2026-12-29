@@ -130,7 +130,12 @@ function startAITurn() {
       if (data.move !== null) {
         aiBestMove = data.move;
       }
-
+       const statusElement =
+       document.getElementById("status");
+       if (statusElement) {
+         statusElement.textContent =
+         `白が考えています…（深さ${data.depth}）`;
+       }
       return;
     }
 
