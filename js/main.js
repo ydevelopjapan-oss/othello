@@ -7,15 +7,29 @@
 let board;
 let currentPlayer;
 let gameFinished = false;
+
+let aiWorker = null;
 let aiTimer = null;
+let aiBestMove = null;
+
+// AIの思考時間（ミリ秒）
+const AI_TIME_LIMIT = 10000;
 
 // ゲーム初期化
 function startGame() {
 
+  // 実行中のAIを停止
   if (aiTimer !== null) {
     clearTimeout(aiTimer);
     aiTimer = null;
   }
+
+  if (aiWorker !== null) {
+    aiWorker.terminate();
+    aiWorker = null;
+  }
+
+  aiBestMove = null;
 
   board = createInitialBoard();
   currentPlayer = 1;
@@ -27,7 +41,6 @@ function startGame() {
 // マスを選択
 function handleCellClick(row, col) {
 
-  // ゲーム終了後、AIの番は操作できない
   if (gameFinished || currentPlayer !== 1) {
     return;
   }
@@ -36,7 +49,6 @@ function handleCellClick(row, col) {
     return;
   }
 
-  // 黒の着手
   board = applyMove(
     board,
     row,
@@ -55,7 +67,6 @@ function nextTurn() {
   // 次のプレイヤーが打てない場合
   if (mustPass(board, currentPlayer)) {
 
-    // 元のプレイヤーに戻す
     currentPlayer = opponentOf(currentPlayer);
 
     // 双方とも打てない場合
@@ -68,7 +79,6 @@ function nextTurn() {
 
   renderGame();
 
-  // AIの番なら自動で着手
   if (currentPlayer === -1) {
     startAITurn();
   }
@@ -77,30 +87,120 @@ function nextTurn() {
 // AIの手番
 function startAITurn() {
 
+  // 万一のエラーや時間切れに備えた初期候補
+  const legalMoves = getLegalMoves(board, -1);
+
+  if (legalMoves.length === 0) {
+    nextTurn();
+    return;
+  }
+
+  aiBestMove = legalMoves[0];
+
+  const worker = new Worker("./js/ai-worker.js");
+
+  aiWorker = worker;
+
+  // AIの思考時間を制限
   aiTimer = setTimeout(() => {
 
-    aiTimer = null;
-
-    if (gameFinished || currentPlayer !== -1) {
+    if (aiWorker !== worker) {
       return;
     }
 
-    const move = chooseAIMove(board, -1);
+    const move = aiBestMove;
 
-    // 合法手がなければパス
-    if (move !== null) {
+    finishAITurn(worker, move);
 
-      board = applyMove(
-        board,
-        move.row,
-        move.col,
-        -1
-      );
+  }, AI_TIME_LIMIT);
+
+  // Workerからのメッセージ
+  worker.onmessage = function(event) {
+
+    // 古いWorkerからの通知は無視
+    if (aiWorker !== worker) {
+      return;
     }
 
-    nextTurn();
+    const data = event.data;
 
-  }, 500);
+    // 探索途中の結果
+    if (data.type === "progress") {
+
+      if (data.move !== null) {
+        aiBestMove = data.move;
+      }
+
+      return;
+    }
+
+    // 探索完了
+    if (data.type === "done") {
+
+      finishAITurn(worker, data.move);
+      return;
+    }
+
+    // エラー
+    if (data.type === "error") {
+
+      console.error("AIエラー:", data.message);
+
+      finishAITurn(worker, aiBestMove);
+    }
+  };
+
+  // Worker自体のエラー
+  worker.onerror = function(error) {
+
+    console.error("Workerエラー:", error.message);
+
+    if (aiWorker === worker) {
+      finishAITurn(worker, aiBestMove);
+    }
+  };
+
+  // 盤面をWorkerへ送信
+  worker.postMessage({
+    board: board,
+    color: -1
+  });
+}
+
+// AIの着手を確定
+function finishAITurn(worker, move) {
+
+  if (aiWorker !== worker) {
+    return;
+  }
+
+  // タイマー停止
+  if (aiTimer !== null) {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+  }
+
+  // Worker停止
+  worker.terminate();
+  aiWorker = null;
+
+  // 念のため合法手を再確認
+  if (
+    move !== null &&
+    isLegalMove(board, move.row, move.col, -1)
+  ) {
+
+    board = applyMove(
+      board,
+      move.row,
+      move.col,
+      -1
+    );
+  }
+
+  aiBestMove = null;
+
+  nextTurn();
 }
 
 // ゲーム終了
