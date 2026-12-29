@@ -192,6 +192,102 @@ function evaluateBoard(board, aiColor) {
   );
 }
 
+// ========================================
+// Evaluation Details
+// 評価結果の内訳
+// ========================================
+
+function getEvaluationDetails(board, aiColor) {
+
+  const opponent = opponentOf(aiColor);
+  const counts = getDiscCounts(board);
+
+  // 終局時
+  if (isGameOver(board)) {
+
+    const difference =
+      aiColor === 1
+        ? counts.black - counts.white
+        : counts.white - counts.black;
+
+    const score =
+      difference > 0 ? 100000 + difference :
+      difference < 0 ? -100000 + difference : 0;
+
+    return {
+      positionScore: 0,
+      mobilityScore: 0,
+      discScore: 0,
+      totalScore: score,
+      terminal: true
+    };
+  }
+
+  // 位置評価
+  let positionScore = 0;
+
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+
+      if (board[row][col] === aiColor) {
+        positionScore += POSITION_WEIGHTS[row][col];
+
+      } else if (board[row][col] === opponent) {
+        positionScore -= POSITION_WEIGHTS[row][col];
+      }
+    }
+  }
+
+  // 合法手数の差
+  const myMoves = getLegalMoves(board, aiColor).length;
+  const opponentMoves =
+    getLegalMoves(board, opponent).length;
+
+  const mobilityDifference = myMoves - opponentMoves;
+
+  // 石数の差
+  const discDifference =
+    aiColor === 1
+      ? counts.black - counts.white
+      : counts.white - counts.black;
+
+  // 進行段階に応じた重み
+  const progress = (64 - counts.empty) / 64;
+
+  let mobilityWeight;
+  let discWeight;
+
+  if (progress < 0.4) {
+    mobilityWeight = 12;
+    discWeight = 0.5;
+
+  } else if (progress < 0.75) {
+    mobilityWeight = 8;
+    discWeight = 2;
+
+  } else {
+    mobilityWeight = 4;
+    discWeight = 8;
+  }
+
+  const mobilityScore =
+    mobilityDifference * mobilityWeight;
+
+  const discScore =
+    discDifference * discWeight;
+
+  return {
+    positionScore,
+    mobilityScore,
+    discScore,
+    totalScore:
+      positionScore + mobilityScore + discScore,
+    mobilityDifference,
+    discDifference,
+    terminal: false
+  };
+}
+
 
 // ========================================
 // Move Ordering
