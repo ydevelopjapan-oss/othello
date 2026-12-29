@@ -218,13 +218,12 @@ function alphaBeta(
   return bestScore;
 }
 
-
 // ========================================
 // Iterative Deepening
-// 反復深化
+// 反復深化・探索結果の逐次通知
 // ========================================
 
-function chooseAIMove(board, color) {
+function chooseAIMove(board, color, onProgress = null) {
 
   let legalMoves = getLegalMoves(board, color);
 
@@ -232,7 +231,6 @@ function chooseAIMove(board, color) {
     return null;
   }
 
-  // 最初の候補を評価順に並べる
   legalMoves = orderMoves(
     board,
     legalMoves,
@@ -240,10 +238,8 @@ function chooseAIMove(board, color) {
     color
   );
 
-  // 最低限の候補手を確保
   let bestMove = legalMoves[0];
 
-  // 深さを1から段階的に増やす
   for (
     let depth = 1;
     depth <= AI_MAX_SEARCH_DEPTH;
@@ -277,12 +273,21 @@ function chooseAIMove(board, color) {
       }
     }
 
-    // この深さの探索が完了したら結果を更新
     if (iterationBestMove !== null) {
+
       bestMove = iterationBestMove;
+
+      // 完了した深さの結果を通知
+      if (typeof onProgress === "function") {
+        onProgress(
+          bestMove,
+          depth,
+          iterationBestScore
+        );
+      }
     }
 
-    // 次の深さでは、前回の最善手を先に調べる
+    // 次の深さでは前回の最善手を先に調べる
     legalMoves = [
       bestMove,
       ...legalMoves.filter(move =>
