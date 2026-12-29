@@ -46,7 +46,7 @@ function createBoardKey(board, currentColor, aiColor) {
   return key;
 }
 
-// 評価結果を保存する
+
 function saveTransposition(
   key,
   depth,
@@ -55,12 +55,35 @@ function saveTransposition(
   bestMove
 ) {
 
-  // 容量上限に達したら古い記録を削除
+  const existing = transpositionTable.get(key);
+
+  // より深い探索結果が既にある場合は残す
+  if (existing !== undefined) {
+
+    if (existing.depth > depth) {
+      return;
+    }
+
+    // 同じ深さなら、確定値を優先する
+    if (
+      existing.depth === depth &&
+      existing.flag === "EXACT" &&
+      flag !== "EXACT"
+    ) {
+      return;
+    }
+  }
+
+  // 容量上限に達したら最も古い記録を削除
   if (
-    transpositionTable.size >=
-    TRANSPOSITION_TABLE_LIMIT
+    !transpositionTable.has(key) &&
+    transpositionTable.size >= TRANSPOSITION_TABLE_LIMIT
   ) {
-    transpositionTable.clear();
+
+    const oldestKey =
+      transpositionTable.keys().next().value;
+
+    transpositionTable.delete(oldestKey);
   }
 
   transpositionTable.set(key, {
