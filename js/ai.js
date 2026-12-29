@@ -293,6 +293,7 @@ function alphaBeta(
 
   let legalMoves = getLegalMoves(board, currentColor);
 
+
   // 合法手がなければパス
   if (legalMoves.length === 0) {
 
@@ -305,16 +306,25 @@ function alphaBeta(
       beta
     );
 
+    let flag = "EXACT";
+
+    if (score <= originalAlpha) {
+      flag = "UPPER";
+    } else if (score >= originalBeta) {
+      flag = "LOWER";
+    }
+
     saveTransposition(
       key,
       depth,
       score,
-      "EXACT",
+      flag,
       null
     );
 
     return score;
   }
+
 
   // 着手順序を最適化
   legalMoves = orderMoves(
