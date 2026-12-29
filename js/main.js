@@ -222,6 +222,20 @@ function startAITurn() {
           `探索打ち切り: ${data.stats.ttCutoffs.toLocaleString()}\n` +
           `最善手利用: ${data.stats.ttMoveOrders.toLocaleString()}`;
       }
+      
+      // AIが選んだ手の理由を表示
+      const reasonElement =
+        document.getElementById("ai-reason");
+
+      if (reasonElement && data.details) {
+        reasonElement.textContent =
+          createAIReason(
+            data.details,
+            data.mode,
+            data.depth
+          );
+      }
+
       return;
     }
 
