@@ -30,7 +30,9 @@ function recordHistory(action, aiMeta = null) {
 
   gameHistory.push({
     board: cloneBoard(board),
-    player: currentPlayer,
+    player: action.type === "start"
+  ? currentPlayer
+  : opponentOf(action.color),
     action: action,
     aiMeta: aiMeta
   });
@@ -71,7 +73,7 @@ function startGame() {
 // マスを選択
 function handleCellClick(row, col) {
 
-  if (gameFinished || currentPlayer !== 1) {
+  if (viewingHistory || gameFinished || currentPlayer !== 1) {
     return;
   }
 
@@ -357,8 +359,59 @@ function finishGame() {
   gameFinished = true;
 }
 
+// ひとつ前の履歴へ
+function showPreviousHistory() {
+
+  if (historyIndex <= 0) {
+    return;
+  }
+
+  historyIndex--;
+  viewingHistory = true;
+
+  renderGame();
+}
+
+// ひとつ先の履歴へ
+function showNextHistory() {
+
+  if (historyIndex >= gameHistory.length - 1) {
+    return;
+  }
+
+  historyIndex++;
+
+  // 最新の履歴に戻ったら通常表示に戻す
+  viewingHistory =
+    historyIndex !== gameHistory.length - 1;
+
+  renderGame();
+}
+
+// 最新の盤面へ戻る
+function showLatestHistory() {
+
+  historyIndex = gameHistory.length - 1;
+  viewingHistory = false;
+
+  renderGame();
+}
+
 // 盤面描画
 function renderGame() {
+
+  // 履歴閲覧中は保存済みの盤面を表示
+  const displayEntry = viewingHistory
+    ? gameHistory[historyIndex]
+    : null;
+
+  const displayBoard = displayEntry
+    ? displayEntry.board
+    : board;
+
+  const displayPlayer = displayEntry
+    ? displayEntry.player
+    : currentPlayer;
 
   const boardElement = document.getElementById("board");
   const statusElement = document.getElementById("status");
@@ -374,7 +427,7 @@ function renderGame() {
       const cell = document.createElement("button");
       cell.className = "cell";
 
-      const value = board[row][col];
+      const value = displayBoard[row][col];
 
       if (value === 1) {
         cell.innerHTML = '<span class="disc black"></span>';
@@ -391,7 +444,7 @@ function renderGame() {
   }
 
   // 石数表示
-  const counts = getDiscCounts(board);
+  const counts = getDiscCounts(displayBoard);
 
   if (countElement) {
     countElement.textContent =
@@ -414,7 +467,7 @@ function renderGame() {
       statusElement.textContent =
         `ゲーム終了：${result}`;
 
-    } else if (currentPlayer === 1) {
+    } else if (displayPlayer === 1) {
 
       statusElement.textContent = "黒の番です";
 
@@ -435,6 +488,18 @@ function setupGameControls() {
   if (resetButton) {
     resetButton.addEventListener("click", startGame);
   }
+
+  document
+    .getElementById("history-prev")
+    ?.addEventListener("click", showPreviousHistory);
+
+  document
+    .getElementById("history-next")
+    ?.addEventListener("click", showNextHistory);
+
+  document
+    .getElementById("history-latest")
+    ?.addEventListener("click", showLatestHistory);
 }
 
 // 起動
