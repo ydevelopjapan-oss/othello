@@ -12,8 +12,31 @@ let aiWorker = null;
 let aiTimer = null;
 let aiBestMove = null;
 
+// 対局履歴（各着手・パス後の盤面）
+let gameHistory = [];
+let historyIndex = 0;
+let viewingHistory = false;
+
+// AIの直近の判断情報
+let aiBestDetails = null;
+let aiBestMode = null;
+let aiBestDepth = null;
+
 // AIの思考時間（ミリ秒）
 const AI_TIME_LIMIT = 10000;
+
+// 履歴を1件記録する
+function recordHistory(action, aiMeta = null) {
+
+  gameHistory.push({
+    board: cloneBoard(board),
+    player: currentPlayer,
+    action: action,
+    aiMeta: aiMeta
+  });
+
+  historyIndex = gameHistory.length - 1;
+}
 
 // ゲーム初期化
 function startGame() {
