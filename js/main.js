@@ -206,7 +206,7 @@ function startAITurn() {
 
       if (statusElement) {
         statusElement.textContent =
-          `白が考えています…（深さ${data.depth}）`;
+          `白が考えています…`;
       }
 
       
