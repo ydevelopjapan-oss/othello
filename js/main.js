@@ -209,19 +209,6 @@ function startAITurn() {
           `白が考えています…（深さ${data.depth}）`;
       }
 
-      // 探索統計を表示
-      const statsElement =
-        document.getElementById("ai-stats");
-
-      if (statsElement && data.stats) {
-
-        statsElement.textContent =
-          `探索回数: ${data.stats.nodes.toLocaleString()}\n` +
-          `置換表検索: ${data.stats.ttProbes.toLocaleString()}\n` +
-          `ヒット: ${data.stats.ttHits.toLocaleString()}\n` +
-          `探索打ち切り: ${data.stats.ttCutoffs.toLocaleString()}\n` +
-          `最善手利用: ${data.stats.ttMoveOrders.toLocaleString()}`;
-      }
       
       // AIが選んだ手の理由を表示
       const reasonElement =
