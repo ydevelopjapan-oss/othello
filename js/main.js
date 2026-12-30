@@ -94,20 +94,31 @@ function handleCellClick(row, col) {
 // 次の手番へ
 function nextTurn() {
 
+currentPlayer = opponentOf(currentPlayer);
+
+if (mustPass(board, currentPlayer)) {
+
+  // パスした側を記録
+  recordHistory({
+    type: "pass",
+    color: currentPlayer
+  });
+
   currentPlayer = opponentOf(currentPlayer);
 
-  // 次のプレイヤーが打てない場合
   if (mustPass(board, currentPlayer)) {
 
-    currentPlayer = opponentOf(currentPlayer);
+    // もう一方もパス
+    recordHistory({
+      type: "pass",
+      color: currentPlayer
+    });
 
-    // 双方とも打てない場合
-    if (mustPass(board, currentPlayer)) {
-      finishGame();
-      renderGame();
-      return;
-    }
+    finishGame();
+    renderGame();
+    return;
   }
+}
 
   renderGame();
 
