@@ -79,12 +79,14 @@ function handleCellClick(row, col) {
     return;
   }
 
-  board = applyMove(
-    board,
-    row,
-    col,
-    currentPlayer
-  );
+  board = applyMove(board, row, col, 1);
+
+  recordHistory({
+    type: "move",
+    color: 1,
+    row: row,
+    col: col
+  });
 
   nextTurn();
 }
