@@ -58,6 +58,13 @@ function startGame() {
   currentPlayer = 1;
   gameFinished = false;
 
+  // 履歴を初期化して、開始盤面を記録
+  gameHistory = [];
+  historyIndex = 0;
+  viewingHistory = false;
+
+  recordHistory({ type: "start" });
+
   renderGame();
 }
 
