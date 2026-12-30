@@ -203,6 +203,9 @@ function startAITurn() {
   }
 
   aiBestMove = legalMoves[0];
+  aiBestDetails = null;
+  aiBestMode = null;
+  aiBestDepth = null;
 
   const worker = new Worker("./js/ai-worker.js");
 
@@ -243,6 +246,9 @@ function startAITurn() {
 
       if (data.move !== null) {
         aiBestMove = data.move;
+        aiBestDetails = data.details;
+        aiBestMode = data.mode;
+        aiBestDepth = data.depth;
       }
              const statusElement =
         document.getElementById("status");
