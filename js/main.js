@@ -326,18 +326,26 @@ function finishAITurn(worker, move) {
   aiWorker = null;
 
   // 念のため合法手を再確認
-  if (
-    move !== null &&
-    isLegalMove(board, move.row, move.col, -1)
-  ) {
+if (move !== null && isLegalMove(board, move.row, move.col, -1)) {
 
-    board = applyMove(
-      board,
-      move.row,
-      move.col,
-      -1
-    );
-  }
+  board = applyMove(board, move.row, move.col, -1);
+
+  recordHistory({
+    type: "move",
+    color: -1,
+    row: move.row,
+    col: move.col
+  }, {
+    details: aiBestDetails,
+    mode: aiBestMode,
+    depth: aiBestDepth,
+    reason: createAIReason(
+      aiBestDetails,
+      aiBestMode,
+      aiBestDepth
+    )
+  });
+}
 
   aiBestMove = null;
 
