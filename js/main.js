@@ -17,11 +17,6 @@ let gameHistory = [];
 let historyIndex = 0;
 let viewingHistory = false;
 
-// AIの直近の判断情報
-let aiBestDetails = null;
-let aiBestMode = null;
-let aiBestDepth = null;
-
 // AIの思考時間（ミリ秒）
 const AI_TIME_LIMIT = 10000;
 
@@ -129,70 +124,6 @@ if (mustPass(board, currentPlayer)) {
   }
 }
 
-
-// ========================================
-// AI Reason
-// AIが選んだ手の理由を文章にする
-// ========================================
-
-function createAIReason(details, mode, depth) {
-
-  if (!details) {
-    return "思考中です。";
-  }
-
-  const reasons = [];
-
-  if (details.terminal) {
-
-    if (details.totalScore > 0) {
-      reasons.push("この手で勝利が確定します。");
-    } else if (details.totalScore < 0) {
-      reasons.push("この手では敗北が確定します。");
-    } else {
-      reasons.push("この手では引き分けになります。");
-    }
-
-  } else {
-
-    if (details.positionScore > 0) {
-      reasons.push("盤面の位置評価が有利です。");
-    } else if (details.positionScore < 0) {
-      reasons.push("盤面の位置評価は不利ですが、他の要素も考慮しています。");
-    }
-
-    if (details.mobilityDifference > 0) {
-      reasons.push("相手より合法手が多く、選択肢を確保できます。");
-    } else if (details.mobilityDifference < 0) {
-      reasons.push("相手より合法手は少ない状態です。");
-    }
-
-    if (details.discDifference > 0) {
-      reasons.push("石数で相手を上回っています。");
-    } else if (details.discDifference < 0) {
-      reasons.push("石数では相手を下回っています。");
-    }
-
-    if (reasons.length === 0) {
-      reasons.push("評価項目に大きな差はありません。");
-    }
-  }
-
-  let stage = "中盤";
-
-  if (mode === "opening") {
-    stage = "序盤";
-  } else if (mode === "endgame") {
-    stage = "終盤";
-  }
-
-  return (
-    `${stage}の判断（探索深度 ${depth}）\n` +
-    reasons.join("\n")
-  );
-}
-
-
 // AIの手番
 function startAITurn() {
 
@@ -205,9 +136,6 @@ function startAITurn() {
   }
 
   aiBestMove = legalMoves[0];
-  aiBestDetails = null;
-  aiBestMode = null;
-  aiBestDepth = null;
 
   const worker = new Worker("./js/ai-worker.js");
 
@@ -248,9 +176,6 @@ function startAITurn() {
 
       if (data.move !== null) {
         aiBestMove = data.move;
-        aiBestDetails = data.details;
-        aiBestMode = data.mode;
-        aiBestDepth = data.depth;
       }
              const statusElement =
         document.getElementById("status");
@@ -259,21 +184,6 @@ function startAITurn() {
         statusElement.textContent =
           `白が考えています…`;
       }
-
-      
-      // AIが選んだ手の理由を表示
-      const reasonElement =
-        document.getElementById("ai-reason");
-
-      if (reasonElement && data.details) {
-        reasonElement.textContent =
-          createAIReason(
-            data.details,
-            data.mode,
-            data.depth
-          );
-      }
-
       return;
     }
 
@@ -337,15 +247,6 @@ if (move !== null && isLegalMove(board, move.row, move.col, -1)) {
     color: -1,
     row: move.row,
     col: move.col
-  }, {
-    details: aiBestDetails,
-    mode: aiBestMode,
-    depth: aiBestDepth,
-    reason: createAIReason(
-      aiBestDetails,
-      aiBestMode,
-      aiBestDepth
-    )
   });
 }
 
