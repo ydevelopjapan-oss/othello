@@ -48,7 +48,8 @@ h1 {
   font-weight: bold;
 }
 
-#game-mode {
+#black-player,
+#white-player {
   width: 100%;
   max-width: 280px;
   padding: 10px 12px;
