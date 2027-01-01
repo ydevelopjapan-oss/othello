@@ -20,21 +20,21 @@
 <h1>OTHELLO</h1>
 
 <div id="mode-selector">
-  <label for="game-mode">対戦モード</label>
 
-  <select id="game-mode">
-    <option value="human-strong">
-      人間 対 本気AI
-    </option>
-
-    <option value="human-growth">
-      人間 対 成長AI
-    </option>
-
-    <option value="growth-strong">
-      成長AI 対 本気AI
-    </option>
+  <label for="black-player">黒（先手）</label>
+  <select id="black-player">
+    <option value="human">人間</option>
+    <option value="strongAI">本気AI</option>
+    <option value="growthAI">成長AI</option>
   </select>
+
+  <label for="white-player">白（後手）</label>
+  <select id="white-player">
+    <option value="strongAI">本気AI</option>
+    <option value="human">人間</option>
+    <option value="growthAI">成長AI</option>
+  </select>
+
 </div>
 
 <div id="status">準備中...</div>
