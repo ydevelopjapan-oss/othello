@@ -16,6 +16,16 @@ const POSITION_WEIGHTS = [
   [120, -25,  20,   5,   5,  20, -25, 120]
 ];
 
+// ========================================
+// Game Phase Settings
+// ゲーム進行段階の設定
+// ========================================
+
+// 序盤から中盤へ切り替える空きマス数
+const OPENING_EMPTY_LIMIT = 45;
+
+// 中盤から終盤へ切り替える空きマス数
+const ENDGAME_EMPTY_LIMIT = 12;
 
 // ========================================
 // Transposition Table
@@ -128,9 +138,8 @@ function evaluateBoard(board, aiColor) {
     return 0;
   }
 
-  // ゲームの進行段階を計算
-  const occupied = 64 - counts.empty;
-  const progress = occupied / 64;
+  // 空きマス数でゲームの進行段階を判定
+  const empty = counts.empty;
 
   // 盤面の位置評価
   let positionScore = 0;
@@ -163,12 +172,12 @@ function evaluateBoard(board, aiColor) {
   let mobilityWeight;
   let discWeight;
 
-  if (progress < 0.4) {
+  if (empty >= OPENING_EMPTY_LIMIT) {
     // 序盤
     mobilityWeight = 12;
     discWeight = 0.5;
 
-  } else if (progress < 0.75) {
+  } else if (empty > ENDGAME_EMPTY_LIMIT) {
     // 中盤
     mobilityWeight = 8;
     discWeight = 2;
@@ -485,7 +494,7 @@ function chooseAIMove(board, color, onProgress = null) {
   // 序盤：1手ごとの評価値で判断
   // ========================================
 
-  if (empty >= 45) {
+  if (empty >= OPENING_EMPTY_LIMIT) {
 
     legalMoves = orderMoves(
       board,
@@ -507,22 +516,7 @@ function chooseAIMove(board, color, onProgress = null) {
     );
 
     if (typeof onProgress === "function") {
-      onProgress(
-  bestMove,
-  1,
-  bestScore,
-  { ...searchStats },
-  "opening",
-  getEvaluationDetails(
-    applyMove(
-      board,
-      bestMove.row,
-      bestMove.col,
-      color
-    ),
-    color
-  )
-);
+      onProgress(bestMove);
     }
 
     return bestMove;
@@ -532,7 +526,8 @@ function chooseAIMove(board, color, onProgress = null) {
   // 終盤：完全読み
   // ========================================
 
-  if (empty <= 12) {
+  if (empty <= ENDGAME_EMPTY_LIMIT) {
+    
 
     let bestMove = null;
     let bestScore = -Infinity;
@@ -572,22 +567,7 @@ function chooseAIMove(board, color, onProgress = null) {
     }
 
     if (typeof onProgress === "function") {
-      onProgress(
-  bestMove,
-  empty,
-  bestScore,
-  { ...searchStats },
-  "endgame",
-  getEvaluationDetails(
-    applyMove(
-      board,
-      bestMove.row,
-      bestMove.col,
-      color
-    ),
-    color
-  )
-);
+      onProgress(bestMove);
     }
 
     return bestMove;
@@ -645,22 +625,7 @@ function chooseAIMove(board, color, onProgress = null) {
       bestMove = iterationBestMove;
 
       if (typeof onProgress === "function") {
-        onProgress(
-  bestMove,
-  depth,
-  iterationBestScore,
-  { ...searchStats },
-  "middlegame",
-  getEvaluationDetails(
-    applyMove(
-      board,
-      bestMove.row,
-      bestMove.col,
-      color
-    ),
-    color
-  )
-);
+        onProgress(bestMove);
       }
     }
 
