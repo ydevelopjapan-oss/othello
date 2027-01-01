@@ -1,4 +1,3 @@
-
 // ========================================
 // Othello - AI Worker
 // AI専用処理
@@ -19,22 +18,17 @@ self.onmessage = function(event) {
 
   try {
 
-    // 探索を開始
-        const move = chooseAIMove(
+    // AIの最善手を計算
+    const move = chooseAIMove(
       board,
       color,
-      function(bestMove, depth, score, stats, mode, details) {
+      function(bestMove) {
 
-        // 完了した深さの結果と探索統計を画面へ返す
+        // 探索途中の最善手をゲーム画面に送る
         self.postMessage({
-  type: "progress",
-  move: bestMove,
-  depth: depth,
-  score: score,
-  stats: stats,
-  mode: mode,
-  details: details
-});
+          type: "progress",
+          move: bestMove
+        });
 
       }
     );
