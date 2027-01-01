@@ -463,7 +463,7 @@ function alphaBeta(
 // ========================================
 
 
-function chooseAIMove(board, color, onProgress = null) {
+function chooseAIMove(board, color) {
 
   // 探索統計を初期化
   searchStats.nodes = 0;
@@ -505,26 +505,6 @@ function chooseAIMove(board, color, onProgress = null) {
       ),
       color
     );
-
-    if (typeof onProgress === "function") {
-      onProgress(
-  bestMove,
-  1,
-  bestScore,
-  { ...searchStats },
-  "opening",
-  getEvaluationDetails(
-    applyMove(
-      board,
-      bestMove.row,
-      bestMove.col,
-      color
-    ),
-    color
-  )
-);
-    }
-
     return bestMove;
   }
 
@@ -570,26 +550,6 @@ function chooseAIMove(board, color, onProgress = null) {
 
       alpha = Math.max(alpha, bestScore);
     }
-
-    if (typeof onProgress === "function") {
-      onProgress(
-  bestMove,
-  empty,
-  bestScore,
-  { ...searchStats },
-  "endgame",
-  getEvaluationDetails(
-    applyMove(
-      board,
-      bestMove.row,
-      bestMove.col,
-      color
-    ),
-    color
-  )
-);
-    }
-
     return bestMove;
   }
 
@@ -643,25 +603,6 @@ function chooseAIMove(board, color, onProgress = null) {
     if (iterationBestMove !== null) {
 
       bestMove = iterationBestMove;
-
-      if (typeof onProgress === "function") {
-        onProgress(
-  bestMove,
-  depth,
-  iterationBestScore,
-  { ...searchStats },
-  "middlegame",
-  getEvaluationDetails(
-    applyMove(
-      board,
-      bestMove.row,
-      bestMove.col,
-      color
-    ),
-    color
-  )
-);
-      }
     }
 
     legalMoves = [
