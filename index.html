@@ -17,9 +17,27 @@
 
   <main class="container">
 
-    <h1>OTHELLO</h1>
+<h1>OTHELLO</h1>
 
-    <div id="status">準備中...</div>
+<div id="mode-selector">
+  <label for="game-mode">対戦モード</label>
+
+  <select id="game-mode">
+    <option value="human-strong">
+      人間 対 本気AI
+    </option>
+
+    <option value="human-growth">
+      人間 対 成長AI
+    </option>
+
+    <option value="growth-strong">
+      成長AI 対 本気AI
+    </option>
+  </select>
+</div>
+
+<div id="status">準備中...</div>
     <div id="history-controls">
 
       <button id="history-prev">ひとつ戻る</button>
