@@ -34,9 +34,27 @@ h1 {
   letter-spacing: 2px;
 }
 
-2px;
+#mode-selector {
+  margin: 0 auto 16px;
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
+#mode-selector label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#black-player,
+#white-player {
+  width: 190px;
+}
 
 #status {
   margin-bottom: 12px;
