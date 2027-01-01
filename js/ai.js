@@ -22,7 +22,7 @@ const POSITION_WEIGHTS = [
 // ========================================
 
 // 序盤から中盤へ切り替える空きマス数
-const OPENING_EMPTY_LIMIT = 45;
+const OPENING_EMPTY_LIMIT = 55;
 
 // 中盤から終盤へ切り替える空きマス数
 const ENDGAME_EMPTY_LIMIT = 12;
