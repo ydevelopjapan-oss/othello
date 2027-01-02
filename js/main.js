@@ -407,10 +407,10 @@ if (statusElement) {
       statusElement.textContent = `${colorName}の番です`;
 
     } else if (playerType === PLAYER_TYPES.STRONG_AI) {
-      statusElement.textContent = `${colorName}（本気AI）が考えています…`;
+      statusElement.textContent = `${colorName}が考えています…`;
 
     } else if (playerType === PLAYER_TYPES.GROWTH_AI) {
-      statusElement.textContent = `${colorName}（成長AI）が考えています…`;
+      statusElement.textContent = `${colorName}が考えています…`;
     }
   }
 }
