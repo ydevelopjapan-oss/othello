@@ -104,11 +104,11 @@ function handleCellClick(row, col) {
     return;
   }
 
-  board = applyMove(board, row, col, 1);
+board = applyMove(board, row, col, currentPlayer);
 
   recordHistory({
     type: "move",
-    color: 1,
+    color: currentPlayer,
     row: row,
     col: col
   });
