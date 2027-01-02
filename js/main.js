@@ -186,7 +186,7 @@ function startAITurn(color) {
 
       const move = aiBestMove;
 
-      finishAITurn(worker, move);
+      finishAITurn(worker, move, color);
 
     }, AI_TIME_LIMIT);
   }
@@ -212,7 +212,7 @@ function startAITurn(color) {
 
       if (statusElement) {
         statusElement.textContent =
-          `白が考えています…`;
+          `${color === 1 ? "黒" : "白"}が考えています…`;
       }
       return;
     }
@@ -220,7 +220,7 @@ function startAITurn(color) {
     // 探索完了
     if (data.type === "done") {
 
-      finishAITurn(worker, data.move);
+      finishAITurn(worker, data.move, color);
       return;
     }
 
@@ -229,7 +229,7 @@ function startAITurn(color) {
 
       console.error("AIエラー:", data.message);
 
-      finishAITurn(worker, aiBestMove);
+      finishAITurn(worker, aiBestMove, color);
     }
   };
 
@@ -239,7 +239,7 @@ function startAITurn(color) {
     console.error("Workerエラー:", error.message);
 
     if (aiWorker === worker) {
-      finishAITurn(worker, aiBestMove);
+      finishAITurn(worker, aiBestMove, color);
     }
   };
 
@@ -251,7 +251,7 @@ function startAITurn(color) {
 }
 
 // AIの着手を確定
-function finishAITurn(worker, move) {
+function finishAITurn(worker, move, color) {
 
   if (aiWorker !== worker) {
     return;
@@ -268,13 +268,13 @@ function finishAITurn(worker, move) {
   aiWorker = null;
 
   // 念のため合法手を再確認
-if (move !== null && isLegalMove(board, move.row, move.col, -1)) {
+if (move !== null && isLegalMove(board, move.row, move.col, color)) {
 
-  board = applyMove(board, move.row, move.col, -1);
+  board = applyMove(board, move.row, move.col, color);
 
   recordHistory({
     type: "move",
-    color: -1,
+    color: color,
     row: move.row,
     col: move.col
   });
