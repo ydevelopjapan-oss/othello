@@ -94,9 +94,11 @@ function startGame() {
 // マスを選択
 function handleCellClick(row, col) {
 
-  if (viewingHistory || gameFinished || currentPlayer !== 1) {
-    return;
-  }
+  if (
+    viewingHistory ||
+    gameFinished ||
+    players[currentPlayer] !== PLAYER_TYPES.HUMAN
+  ) return;
 
   if (!isLegalMove(board, row, col, currentPlayer)) {
     return;
