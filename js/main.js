@@ -8,6 +8,19 @@ let board;
 let currentPlayer;
 let gameFinished = false;
 
+// プレイヤーの種類
+const PLAYER_TYPES = {
+  HUMAN: "human",
+  STRONG_AI: "strongAI",
+  GROWTH_AI: "growthAI"
+};
+
+// 黒・白それぞれの担当
+let players = {
+  1: PLAYER_TYPES.HUMAN,
+  "-1": PLAYER_TYPES.STRONG_AI
+};
+
 let aiWorker = null;
 let aiTimer = null;
 let aiBestMove = null;
