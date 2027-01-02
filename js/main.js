@@ -43,9 +43,6 @@ let gameHistory = [];
 let historyIndex = 0;
 let viewingHistory = false;
 
-// AIの思考時間（ミリ秒）
-const AI_TIME_LIMIT = 10000;
-
 // 履歴を1件記録する
 function recordHistory(action, aiMeta = null) {
 
@@ -176,7 +173,10 @@ function startAITurn(color) {
   const empty = getDiscCounts(board).empty;
 
   // 終盤以外は10秒で探索を打ち切る
-  if (empty > 12) {
+  if (
+    empty < OPENING_EMPTY_LIMIT &&
+    empty > ENDGAME_EMPTY_LIMIT
+  ) {
 
     aiTimer = setTimeout(() => {
 
