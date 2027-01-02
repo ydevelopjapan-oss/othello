@@ -382,30 +382,35 @@ function renderGame() {
       `黒 ${counts.black} - 白 ${counts.white}`;
   }
 
-  // 状態表示
-  if (statusElement) {
+// 状態表示
+if (statusElement) {
 
-    if (gameFinished) {
+  if (gameFinished) {
 
-      let result = "引き分け";
+    let result = "引き分け";
 
-      if (counts.black > counts.white) {
-        result = "黒の勝ち！";
-      } else if (counts.white > counts.black) {
-        result = "白の勝ち！";
-      }
+    if (counts.black > counts.white) {
+      result = "黒の勝ち！";
+    } else if (counts.white > counts.black) {
+      result = "白の勝ち！";
+    }
 
-      statusElement.textContent =
-        `ゲーム終了：${result}`;
+    statusElement.textContent =
+      `ゲーム終了：${result}`;
 
-    } else if (displayPlayer === 1) {
+  } else {
 
-      statusElement.textContent = "黒の番です";
+    const playerType = players[displayPlayer];
+    const colorName = displayPlayer === 1 ? "黒" : "白";
 
-    } else {
+    if (playerType === PLAYER_TYPES.HUMAN) {
+      statusElement.textContent = `${colorName}の番です`;
 
-      statusElement.textContent = "白が考えています…";
+    } else if (playerType === PLAYER_TYPES.STRONG_AI) {
+      statusElement.textContent = `${colorName}（本気AI）が考えています…`;
 
+    } else if (playerType === PLAYER_TYPES.GROWTH_AI) {
+      statusElement.textContent = `${colorName}（成長AI）が考えています…`;
     }
   }
 }
