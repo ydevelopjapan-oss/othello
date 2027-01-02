@@ -27,6 +27,8 @@ const OPENING_EMPTY_LIMIT = 55;
 // 中盤から終盤へ切り替える空きマス数
 const ENDGAME_EMPTY_LIMIT = 12;
 
+const AI_TIME_LIMIT = 10000;
+
 // ========================================
 // Transposition Table
 // 探索済み盤面の記録
