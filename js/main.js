@@ -147,10 +147,12 @@ if (mustPass(board, currentPlayer)) {
 
   renderGame();
 
-  if (currentPlayer === -1) {
-    startAITurn();
-  }
-}
+  const playerType = players[currentPlayer];
+
+　   if (playerType === PLAYER_TYPES.STRONG_AI) {
+      startAITurn();
+　　 }
+　}
 
 // AIの手番
 function startAITurn() {
