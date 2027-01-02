@@ -414,6 +414,7 @@ if (statusElement) {
     }
   }
 }
+}
 
 // 新しいゲームボタン
 function setupGameControls() {
