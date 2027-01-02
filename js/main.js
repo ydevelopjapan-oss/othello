@@ -155,10 +155,10 @@ if (mustPass(board, currentPlayer)) {
 　}
 
 // AIの手番
-function startAITurn() {
+function startAITurn(color) {
 
   // 万一のエラーや時間切れに備えた初期候補
-  const legalMoves = getLegalMoves(board, -1);
+  const legalMoves = getLegalMoves(board, color);
 
   if (legalMoves.length === 0) {
     nextTurn();
@@ -246,7 +246,7 @@ function startAITurn() {
   // 盤面をWorkerへ送信
   worker.postMessage({
     board: board,
-    color: -1
+    color: color
   });
 }
 
