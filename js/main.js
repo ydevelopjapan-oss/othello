@@ -21,6 +21,19 @@ let players = {
   "-1": PLAYER_TYPES.STRONG_AI
 };
 
+// セレクターから黒・白の担当を読み込む
+function updatePlayersFromControls() {
+  const blackSelect = document.getElementById("black-player");
+  const whiteSelect = document.getElementById("white-player");
+
+  if (!blackSelect || !whiteSelect) return;
+
+  players = {
+    1: blackSelect.value,
+    "-1": whiteSelect.value
+  };
+}
+
 let aiWorker = null;
 let aiTimer = null;
 let aiBestMove = null;
