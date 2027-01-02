@@ -63,7 +63,7 @@ function recordHistory(action, aiMeta = null) {
 
 // ゲーム初期化
 function startGame() {
-
+  updatePlayersFromControls();
   // 実行中のAIを停止
   if (aiTimer !== null) {
     clearTimeout(aiTimer);
