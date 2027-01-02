@@ -147,7 +147,7 @@ if (mustPass(board, currentPlayer)) {
   const playerType = players[currentPlayer];
 
 　   if (playerType === PLAYER_TYPES.STRONG_AI) {
-      startAITurn();
+      startAITurn(color);
 　　 }
 　}
 
